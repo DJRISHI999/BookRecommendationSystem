@@ -1,20 +1,40 @@
 # 📚 Book Recommendation System
 
-A modern web application that uses the Gemini API to provide intelligent book recommendations and summaries.
+An intelligent web application that combines AI with web scraping to provide personalized book recommendations with cover images, direct shopping links, and detailed book information.
 
 ## Tech Stack
 
 - **Framework**: Next.js 16 with TypeScript
 - **Styling**: Tailwind CSS 4
+- **Animations**: Framer Motion
 - **Package Manager**: pnpm
 - **AI**: Google Generative AI (Gemini)
+- **NLP**: Natural Language Processing for book extraction
+- **Web Scraping**: Axios + Cheerio for cover image retrieval
+- **APIs**: Google Books, Open Library, Amazon, Flipkart
 
 ## Features
 
-- 📖 **Book Recommendations**: Get personalized book recommendations based on your reading preferences
-- 📝 **Book Summaries**: Get comprehensive summaries of any book
-- 🎨 **Modern UI**: Beautiful and responsive design with Tailwind CSS
-- 🚀 **Fast Performance**: Built with Next.js for optimal performance
+- 🤖 **AI-Powered Recommendations**: Gemini API provides intelligent book suggestions based on your preferences
+- 📊 **NLP Book Extraction**: Automatically extracts book titles, authors, and genres from AI responses
+- 🖼️ **Cover Image Fetching**: Retrieves book covers from multiple sources:
+  - Google Books API
+  - Amazon web scraping
+  - Flipkart web scraping
+  - Open Library API
+- 🛒 **Direct Shopping Links**: One-click access to buy books on:
+  - Amazon India
+  - Flipkart
+- 💎 **Beautiful Card Layout**: Responsive grid display with book details including:
+  - Cover images
+  - Title and author
+  - Genre tags (auto-detected via NLP)
+  - Star ratings
+  - Publication year
+  - Book descriptions
+- ⚡ **Smart Caching**: Reduces API calls with intelligent caching system
+- 🚦 **Rate Limiting**: Throttled requests to respect API limits
+- 📱 **Responsive Design**: Works seamlessly on mobile, tablet, and desktop
 
 ## Prerequisites
 
@@ -31,18 +51,44 @@ A modern web application that uses the Gemini API to provide intelligent book re
 
 ### 2. Configure Environment Variables
 
-Create a `.env.local` file in the project root and add your API key:
+Create a `.env.local` file in the project root:
 
-```
+```env
 NEXT_PUBLIC_GEMINI_API_KEY=your_api_key_here
 ```
 
-Replace `your_api_key_here` with your actual Gemini API key.
-
 ### 3. Install Dependencies
+
+All required packages are listed in `package.json`. Install them with:
 
 ```bash
 pnpm install
+```
+
+**What gets installed:**
+
+Core dependencies:
+```bash
+@google/generative-ai    # Gemini API client
+framer-motion            # Smooth animations
+lucide-react             # Beautiful icons
+next                     # React framework
+react                    # UI library
+react-dom                # DOM rendering
+react-markdown           # Markdown rendering
+natural                  # NLP (Natural Language Processing)
+axios                    # HTTP requests
+cheerio                  # Web scraping
+tailwindcss              # Utility-first CSS
+```
+
+**Install summary:**
+```bash
+# All dependencies install automatically with:
+pnpm install
+
+# Or install specific ones manually:
+pnpm add natural axios cheerio
 ```
 
 ### 4. Run the Development Server
@@ -51,41 +97,55 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to see the application.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Project Structure
 
 ```
 src/
 ├── app/
-│   ├── page.tsx           # Main page with tab navigation
-│   ├── api/
-│   │   ├── recommend/route.ts   # Book recommendation API endpoint
-│   │   └── summarize/route.ts   # Book summary API endpoint
-│   └── layout.tsx         # App layout
+│   ├── page.tsx                    # Main page with tab navigation
+│   ├── layout.tsx                  # App layout with hydration fixes
+│   ├── globals.css                 # Global styles
+│   └── api/
+│       ├── recommend/route.ts      # Book recommendation API
+│       └── summarize/route.ts      # Book summary API
 ├── components/
-│   ├── BookRecommender.tsx      # Recommendation form component
-│   └── BookSummarizer.tsx       # Summary form component
+│   ├── BookRecommender.tsx         # Recommendation form & book grid
+│   ├── BookSummarizer.tsx          # Summary form
+│   ├── Spotlight.tsx               # Background effect
+│   ├── TextGenerateEffect.tsx      # Title animation
+│   └── GlowingStars.tsx            # Background stars
 ├── lib/
-│   └── gemini.ts          # Gemini API utility functions
-└── ...
+│   ├── gemini.ts                   # Gemini API functions
+│   ├── nlpProcessor.ts             # NLP & book extraction
+│   ├── bookScraper.ts              # Web scraping & API calls
+│   └── bookLinks.ts                # E-commerce link generators
+└── public/
 ```
 
 ## Usage
 
 ### Get Book Recommendations
 
-1. Click "Get Recommendations" tab
-2. Enter your reading preferences (e.g., "I love sci-fi and mystery novels")
-3. Click "Get Book Recommendations"
-4. The AI will provide 5 personalized book recommendations
+1. Navigate to the **"Get Recommendations"** tab
+2. Enter your reading preferences (e.g., "Dark romance with paranormal elements")
+3. Click **"Get Book Recommendations"**
+4. Gemini AI processes your preferences
+5. NLP extracts book information automatically
+6. Book covers are fetched from multiple sources
+7. Beautiful cards display with:
+   - Cover image
+   - Title & author
+   - Auto-detected genres
+   - Rating & publication year
+   - Direct Amazon & Flipkart shopping buttons
 
-### Get Book Summary
+### Buy a Book
 
-1. Click "Book Summary" tab
-2. Enter the book title and author
-3. Click "Get Book Summary"
-4. The AI will provide a comprehensive summary of the book
+- Click the **Amazon** or **Flipkart** button on any book card
+- Opens search results for that book on the respective platform
+- Hover over the cover image to see "Click to buy" hint
 
 ## Available Scripts
 
@@ -103,6 +163,32 @@ pnpm start
 pnpm lint
 ```
 
+## How It Works
+
+### 1. **AI Recommendation**
+   - User enters reading preferences
+   - Gemini API generates personalized recommendations
+   - Formatted as pipe-separated values for easy parsing
+
+### 2. **NLP Processing**
+   - `nlpProcessor.ts` extracts book titles, authors, descriptions
+   - Tokenizes text and classifies genres using natural language processing
+   - Ranks books by relevance to user preferences
+
+### 3. **Cover Image Fetching**
+   - `bookScraper.ts` tries multiple sources in order:
+     1. Google Books API (fastest, most reliable)
+     2. Amazon.in web scraping
+     3. Flipkart web scraping
+     4. Open Library API (fallback)
+   - Caches results to minimize API calls
+   - Rate-limited to respect service terms
+
+### 4. **Shopping Integration**
+   - `bookLinks.ts` generates direct search URLs
+   - Amazon: `https://www.amazon.in/s?k={title}+{author}`
+   - Flipkart: `https://www.flipkart.com/search?q={title}+{author}`
+
 ## Environment Variables
 
 | Variable | Required | Description |
@@ -113,47 +199,87 @@ pnpm lint
 
 ### POST `/api/recommend`
 
-Request body:
+**Request:**
 ```json
 {
-  "preferences": "Your reading preferences here"
+  "preferences": "I love dark romance and paranormal novels"
 }
 ```
 
-Response:
+**Response:**
 ```json
 {
-  "recommendations": "Book recommendations text"
+  "recommendations": "...",
+  "books": [
+    {
+      "title": "The Serpent and the Wings of Night",
+      "author": "Carissa Broadbent",
+      "description": "A deadly competition...",
+      "genre": ["dark romance", "paranormal"],
+      "coverUrl": "https://...",
+      "rating": 4.3,
+      "publicationYear": "2022"
+    }
+  ],
+  "count": 5
 }
 ```
 
 ### POST `/api/summarize`
 
-Request body:
+**Request:**
 ```json
 {
-  "bookTitle": "Book Title",
-  "author": "Author Name"
+  "bookTitle": "The Midnight Library",
+  "author": "Matt Haig"
 }
 ```
 
-Response:
+**Response:**
 ```json
 {
-  "summary": "Book summary text"
+  "summary": "A comprehensive summary of the book..."
 }
 ```
+
+## Performance Optimizations
+
+- **Caching**: Book covers and metadata cached in memory
+- **Rate Limiting**: 300ms delay between API requests
+- **Sequential Processing**: Books processed one at a time to prevent rate limit issues
+- **Smart Fallbacks**: Multiple sources for cover images
+- **Hydration Fix**: Client-side only rendering for animation components
 
 ## Troubleshooting
 
-### API Key Error
-- Make sure your `.env.local` file is in the project root
-- Verify the API key is correct and active
-- Restart the development server after adding/changing the API key
+### Cover images not loading
+- Check browser console for CORS issues
+- Verify Amazon/Flipkart websites are accessible
+- Try a different search query
+- Images might take a moment to load due to rate limiting
 
-### Dependencies Issue
-- Clear pnpm cache: `pnpm store prune`
-- Remove node_modules and reinstall: `rm -rf node_modules && pnpm install`
+### API Key Error
+- Ensure `.env.local` is in the project root
+- Verify the API key is correct and active
+- Restart the dev server after adding the key
+- Check API quota at Google AI Studio
+
+### Slow recommendations
+- First request may be slower due to API and scraping calls
+- Subsequent searches with same books use cache
+- Wait for all book covers to load
+
+## Dependencies
+
+Key packages used:
+- `next` - React framework
+- `@google/generative-ai` - Gemini API client
+- `natural` - NLP library
+- `axios` - HTTP client
+- `cheerio` - Web scraping
+- `framer-motion` - Animations
+- `lucide-react` - Icons
+- `tailwindcss` - Styling
 
 ## License
 
@@ -161,4 +287,7 @@ MIT
 
 ## Support
 
-For issues or questions, please check the [Next.js documentation](https://nextjs.org/docs) or [Google AI documentation](https://ai.google.dev/).
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Google Generative AI](https://ai.google.dev/)
+- [Natural Language Processing](https://naturalnode.github.io/natural/)
+
